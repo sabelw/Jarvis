@@ -1,0 +1,49 @@
+name: JARVIS OS APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'JARVIS-OS-1.0-source.zip'
+      - '.github/workflows/jarvis-os-apk.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: unzip -q JARVIS-OS-1.0-source.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Compile
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Android lint
+        working-directory: android
+        run: |
+          gradle --no-daemon :app:lintDebug || { cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt; exit 1; }
+      - name: Prepare installer
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/JARVIS-OS.apk
+          cd dist
+          sha256sum JARVIS-OS.apk > JARVIS-OS.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-OS-1.0
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
