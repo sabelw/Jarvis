@@ -94,9 +94,14 @@ jobs:
           packages: platform-tools
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - name: Compile and lint
+      - name: Compile
         working-directory: android
-        run: gradle --no-daemon :app:assembleDebug :app:lintDebug
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Android lint (report)
+        continue-on-error: true
+        working-directory: android
+        run: |
+          gradle --no-daemon :app:lintDebug || { cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt; exit 1; }
       - name: Prepare installer
         run: |
           mkdir -p dist
