@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'JARVIS-OS-2.0-source.zip'
+      - 'JARVIS-OS-2.1-source.zip'
       - '.github/workflows/jarvis-os-apk.yml'
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: unzip -q JARVIS-OS-2.0-source.zip
+      - run: unzip -q JARVIS-OS-2.1-source.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -43,7 +43,7 @@ jobs:
           sha256sum JARVIS-OS.apk > JARVIS-OS.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: JARVIS-OS-2.0
+          name: JARVIS-OS-2.1
           path: dist/
           if-no-files-found: error
           retention-days: 30
